@@ -117,7 +117,10 @@ export function Topbar({
           )}
         </Button>
 
-        <NotificationCenter timezone={profile?.timezone || "Asia/Kolkata"} />
+        <NotificationCenter
+          timezone={profile?.timezone || "Asia/Kolkata"}
+          supabaseConfigured={supabaseConfigured}
+        />
 
         <DropdownMenu>
           <DropdownMenuTrigger asChild>

@@ -18,7 +18,7 @@ export default async function TasksPage() {
 
   return (
     <Suspense fallback={<ListPageSkeleton />}>
-      <TasksClient timezone={timezone} />
+      <TasksClient timezone={timezone} supabaseConfigured={configured} />
     </Suspense>
   );
 }

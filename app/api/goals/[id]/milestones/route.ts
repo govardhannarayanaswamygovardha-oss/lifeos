@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { jsonError, requireApiAuth } from "@/lib/api-auth";
+import { isValidUuid, jsonError, requireApiAuth } from "@/lib/api-auth";
 import { milestoneCreateSchema } from "@/lib/validators/schemas";
 import { recomputeGoalProgress } from "@/services/goals.service";
 import { safeErrorMessage } from "@/lib/utils";
@@ -13,6 +13,7 @@ export async function POST(
 
   try {
     const { id: goalId } = await context.params;
+    if (!isValidUuid(goalId)) return jsonError("Invalid goal ID", 400);
     const body = await request.json();
     const parsed = milestoneCreateSchema.safeParse(body);
     if (!parsed.success) {

@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { jsonError, requireApiAuth } from "@/lib/api-auth";
+import { isValidUuid, jsonError, requireApiAuth } from "@/lib/api-auth";
 import { habitLogToggleSchema } from "@/lib/validators/schemas";
 import { toggleHabitLog } from "@/services/habits.service";
 import { safeErrorMessage } from "@/lib/utils";
@@ -13,6 +13,7 @@ export async function POST(
 
   try {
     const { id: habitId } = await context.params;
+    if (!isValidUuid(habitId)) return jsonError("Invalid habit ID", 400);
     const body = await request.json();
     const parsed = habitLogToggleSchema.safeParse(body);
     if (!parsed.success) {

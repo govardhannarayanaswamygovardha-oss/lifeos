@@ -10,9 +10,11 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { createClient } from "@/lib/supabase/client";
+import { getSupabaseConfig } from "@/lib/supabase/env";
 
 export default function SignupPage() {
   const router = useRouter();
+  const supabaseReady = getSupabaseConfig().isConfigured;
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -68,6 +70,17 @@ export default function SignupPage() {
           </CardDescription>
         </CardHeader>
         <CardContent>
+          {!supabaseReady && (
+            <div className="mb-4 rounded-lg border border-amber-500/40 bg-amber-500/10 p-3 text-xs text-amber-300">
+              Supabase environment variables are not configured yet. Add{" "}
+              <code>NEXT_PUBLIC_SUPABASE_URL</code> and{" "}
+              <code>NEXT_PUBLIC_SUPABASE_ANON_KEY</code>, or{" "}
+              <Link href="/dashboard" className="underline font-medium">
+                open the workspace
+              </Link>
+              .
+            </div>
+          )}
           {emailSent ? (
             <div className="space-y-4 text-center">
               <p className="text-sm text-muted-foreground">

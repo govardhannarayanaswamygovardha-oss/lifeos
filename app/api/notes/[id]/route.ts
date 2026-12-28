@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { jsonError, requireApiAuth } from "@/lib/api-auth";
+import { isValidUuid, jsonError, requireApiAuth } from "@/lib/api-auth";
 import { noteUpdateSchema } from "@/lib/validators/schemas";
 import { deleteNote, updateNote } from "@/services/notes.service";
 import { safeErrorMessage } from "@/lib/utils";
@@ -13,6 +13,7 @@ export async function PATCH(
 
   try {
     const { id } = await context.params;
+    if (!isValidUuid(id)) return jsonError("Invalid note ID", 400);
     const body = await request.json();
     const parsed = noteUpdateSchema.safeParse(body);
     if (!parsed.success) {
@@ -34,6 +35,7 @@ export async function DELETE(
 
   try {
     const { id } = await context.params;
+    if (!isValidUuid(id)) return jsonError("Invalid note ID", 400);
     await deleteNote(auth.supabase, auth.user.id, id);
     return NextResponse.json({ deleted: true });
   } catch (err) {

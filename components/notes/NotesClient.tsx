@@ -46,6 +46,7 @@ import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ConfirmDialog } from "@/components/common/ConfirmDialog";
 import { EmptyState } from "@/components/common/EmptyState";
 import { ListPageSkeleton } from "@/components/common/LoadingSkeletons";
+import { sanitizeHtml } from "@/lib/sanitize";
 import type { Note } from "@/types/database";
 
 const NOTE_CATEGORIES = [
@@ -58,7 +59,13 @@ const NOTE_CATEGORIES = [
   "Finance",
 ];
 
-export function NotesClient({ openaiConfigured }: { openaiConfigured: boolean }) {
+export function NotesClient({
+  openaiConfigured,
+  supabaseConfigured = true,
+}: {
+  openaiConfigured: boolean;
+  supabaseConfigured?: boolean;
+}) {
   const [notes, setNotes] = useState<Note[]>([]);
   const [loading, setLoading] = useState(true);
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -76,6 +83,10 @@ export function NotesClient({ openaiConfigured }: { openaiConfigured: boolean })
   const editorRef = useRef<HTMLDivElement>(null);
 
   const fetchNotes = useCallback(async () => {
+    if (!supabaseConfigured) {
+      setLoading(false);
+      return;
+    }
     setLoading(true);
     try {
       const res = await fetch("/api/notes");
@@ -87,7 +98,7 @@ export function NotesClient({ openaiConfigured }: { openaiConfigured: boolean })
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [supabaseConfigured]);
 
   useEffect(() => {
     fetchNotes();
@@ -104,17 +115,22 @@ export function NotesClient({ openaiConfigured }: { openaiConfigured: boolean })
     setCategory(note.category || "General");
     setTagsInput((note.tags ?? []).join(", "));
     if (editorRef.current) {
-      editorRef.current.innerHTML =
-        note.content_html || note.content.replace(/\n/g, "<br/>");
+      editorRef.current.innerHTML = sanitizeHtml(
+        note.content_html || note.content.replace(/\n/g, "<br/>")
+      );
     }
   };
 
   useEffect(() => {
-    if (selectedNote && editorRef.current) {
-      editorRef.current.innerHTML =
-        selectedNote.content_html || selectedNote.content.replace(/\n/g, "<br/>");
+    const active = notes.find((n) => n.id === selectedId);
+    if (active && editorRef.current) {
+      editorRef.current.innerHTML = sanitizeHtml(
+        active.content_html || active.content.replace(/\n/g, "<br/>")
+      );
     }
-  }, [selectedNote]);
+    // Only sync innerHTML when switching between notes to preserve editor cursor
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selectedId]);
 
   const createNewNote = async () => {
     try {
@@ -144,7 +160,7 @@ export function NotesClient({ openaiConfigured }: { openaiConfigured: boolean })
     if (!selectedNote) return;
     setSaving(true);
     try {
-      const html = editorRef.current?.innerHTML || "";
+      const html = sanitizeHtml(editorRef.current?.innerHTML || "");
       const plainText = editorRef.current?.innerText || "";
       const tags = tagsInput
         .split(",")

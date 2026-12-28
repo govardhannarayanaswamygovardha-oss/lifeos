@@ -69,7 +69,13 @@ function shiftYmd(ymd: string, deltaDays: number): string {
   return new Date(Date.UTC(y, m - 1, d + deltaDays)).toISOString().slice(0, 10);
 }
 
-export function CalendarClient({ timezone = "Asia/Kolkata" }: { timezone?: string }) {
+export function CalendarClient({
+  timezone = "Asia/Kolkata",
+  supabaseConfigured = true,
+}: {
+  timezone?: string;
+  supabaseConfigured?: boolean;
+}) {
   const [events, setEvents] = useState<CalendarEvent[]>([]);
   const [tasks, setTasks] = useState<Task[]>([]);
   const [loading, setLoading] = useState(true);
@@ -95,6 +101,10 @@ export function CalendarClient({ timezone = "Asia/Kolkata" }: { timezone?: strin
   const [linkedTaskId, setLinkedTaskId] = useState<string>("none");
 
   const fetchData = useCallback(async () => {
+    if (!supabaseConfigured) {
+      setLoading(false);
+      return;
+    }
     setLoading(true);
     try {
       const [evRes, taskRes] = await Promise.all([
@@ -113,7 +123,7 @@ export function CalendarClient({ timezone = "Asia/Kolkata" }: { timezone?: strin
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [supabaseConfigured]);
 
   useEffect(() => {
     fetchData();

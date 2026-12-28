@@ -10,7 +10,13 @@ import { Badge } from "@/components/ui/badge";
 import { formatDateTimeInTimezone } from "@/lib/date";
 import type { Reminder } from "@/types/database";
 
-export function NotificationCenter({ timezone = "Asia/Kolkata" }: { timezone?: string }) {
+export function NotificationCenter({
+  timezone = "Asia/Kolkata",
+  supabaseConfigured = true,
+}: {
+  timezone?: string;
+  supabaseConfigured?: boolean;
+}) {
   const [open, setOpen] = useState(false);
   const [reminders, setReminders] = useState<Reminder[]>([]);
   const [loading, setLoading] = useState(false);
@@ -18,6 +24,7 @@ export function NotificationCenter({ timezone = "Asia/Kolkata" }: { timezone?: s
   const [adding, setAdding] = useState(false);
 
   const fetchReminders = useCallback(async () => {
+    if (!supabaseConfigured) return;
     setLoading(true);
     try {
       const res = await fetch("/api/reminders");
@@ -29,7 +36,7 @@ export function NotificationCenter({ timezone = "Asia/Kolkata" }: { timezone?: s
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [supabaseConfigured]);
 
   useEffect(() => {
     fetchReminders();

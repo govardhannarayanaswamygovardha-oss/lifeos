@@ -1,6 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import Link from "next/link";
+import { BarChart3, RefreshCw } from "lucide-react";
 import {
   Area,
   AreaChart,
@@ -18,6 +20,7 @@ import {
   YAxis,
 } from "recharts";
 import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
 import {
   Card,
   CardContent,
@@ -27,6 +30,7 @@ import {
 } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { EmptyState } from "@/components/common/EmptyState";
 import { DashboardSkeleton } from "@/components/common/LoadingSkeletons";
 import { formatCurrency } from "@/lib/currency";
 
@@ -75,29 +79,76 @@ const COLORS = [
   "#6366f1",
 ];
 
-export function AnalyticsClient() {
+export function AnalyticsClient({
+  supabaseConfigured = true,
+}: {
+  supabaseConfigured?: boolean;
+}) {
   const [data, setData] = useState<AnalyticsPayload | null>(null);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
   const fetchAnalytics = useCallback(async () => {
+    if (!supabaseConfigured) {
+      setLoading(false);
+      return;
+    }
     setLoading(true);
+    setError(null);
     try {
       const res = await fetch("/api/analytics");
-      if (!res.ok) throw new Error("Failed to load analytics");
+      if (!res.ok) {
+        const body = await res.json().catch(() => ({}));
+        throw new Error(body.error || "Failed to load analytics");
+      }
       const json: AnalyticsPayload = await res.json();
       setData(json);
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Analytics error");
+      const msg = err instanceof Error ? err.message : "Analytics error";
+      setError(msg);
+      toast.error(msg);
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [supabaseConfigured]);
 
   useEffect(() => {
     fetchAnalytics();
   }, [fetchAnalytics]);
 
-  if (loading || !data) return <DashboardSkeleton />;
+  if (loading) return <DashboardSkeleton />;
+
+  if (!supabaseConfigured) {
+    return (
+      <EmptyState
+        icon={BarChart3}
+        title="Connect Supabase to view live analytics"
+        description="Configure your Supabase URL and keys in environment variables to track productivity, habits, goals, and finance trends."
+        action={
+          <Button asChild variant="outline">
+            <Link href="/settings">Open Settings</Link>
+          </Button>
+        }
+      />
+    );
+  }
+
+  if (error || !data) {
+    return (
+      <Card className="border-destructive/40">
+        <CardHeader>
+          <CardTitle>Unable to load analytics</CardTitle>
+          <CardDescription>{error || "Unexpected error"}</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <Button onClick={fetchAnalytics} variant="outline">
+            <RefreshCw className="mr-2 h-4 w-4" />
+            Retry
+          </Button>
+        </CardContent>
+      </Card>
+    );
+  }
 
   const completionRate =
     data.taskStats.total > 0

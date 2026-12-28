@@ -14,5 +14,5 @@ export default async function CalendarPage() {
     if (data?.timezone) timezone = data.timezone;
   }
 
-  return <CalendarClient timezone={timezone} />;
+  return <CalendarClient timezone={timezone} supabaseConfigured={configured} />;
 }

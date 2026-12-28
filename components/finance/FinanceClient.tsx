@@ -106,10 +106,12 @@ export function FinanceClient({
   currency = "INR",
   timezone = "Asia/Kolkata",
   openaiConfigured,
+  supabaseConfigured = true,
 }: {
   currency?: string;
   timezone?: string;
   openaiConfigured: boolean;
+  supabaseConfigured?: boolean;
 }) {
   const currentMonth = getMonthStringInTimezone(new Date(), timezone);
   const [selectedMonth, setSelectedMonth] = useState(currentMonth);
@@ -156,6 +158,10 @@ export function FinanceClient({
   const [aiLoading, setAiLoading] = useState(false);
 
   const fetchFinance = useCallback(async () => {
+    if (!supabaseConfigured) {
+      setLoading(false);
+      return;
+    }
     setLoading(true);
     try {
       const [monthRes, allRes, budRes] = await Promise.all([
@@ -175,7 +181,7 @@ export function FinanceClient({
     } finally {
       setLoading(false);
     }
-  }, [selectedMonth]);
+  }, [selectedMonth, supabaseConfigured]);
 
   useEffect(() => {
     fetchFinance();

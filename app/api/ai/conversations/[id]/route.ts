@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { jsonError, requireApiAuth } from "@/lib/api-auth";
+import { isValidUuid, jsonError, requireApiAuth } from "@/lib/api-auth";
 import { safeErrorMessage } from "@/lib/utils";
 
 export async function GET(
@@ -11,6 +11,7 @@ export async function GET(
 
   try {
     const { id } = await context.params;
+    if (!isValidUuid(id)) return jsonError("Invalid conversation ID", 400);
     const { data: conv } = await auth.supabase
       .from("conversations")
       .select("*")
@@ -43,6 +44,7 @@ export async function DELETE(
 
   try {
     const { id } = await context.params;
+    if (!isValidUuid(id)) return jsonError("Invalid conversation ID", 400);
     const { error } = await auth.supabase
       .from("conversations")
       .delete()

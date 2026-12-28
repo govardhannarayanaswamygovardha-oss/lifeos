@@ -23,6 +23,7 @@ export default async function FinancePage() {
       currency={currency}
       timezone={timezone}
       openaiConfigured={openai.isConfigured}
+      supabaseConfigured={configured}
     />
   );
 }

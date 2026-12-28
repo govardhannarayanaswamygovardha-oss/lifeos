@@ -20,6 +20,7 @@ export default async function HabitsPage() {
     <HabitsClient
       timezone={timezone}
       openaiConfigured={openai.isConfigured}
+      supabaseConfigured={configured}
     />
   );
 }

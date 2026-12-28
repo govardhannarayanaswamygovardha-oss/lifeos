@@ -1,4 +1,5 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { sanitizeHtml } from "@/lib/sanitize";
 import type { Note } from "@/types/database";
 
 export async function listNotes(
@@ -27,7 +28,7 @@ export async function createNote(
       user_id: userId,
       title: payload.title,
       content: payload.content ?? "",
-      content_html: payload.content_html ?? "",
+      content_html: sanitizeHtml(payload.content_html ?? ""),
       category: payload.category ?? "General",
       tags: payload.tags ?? [],
       is_pinned: payload.is_pinned ?? false,
@@ -46,9 +47,14 @@ export async function updateNote(
   noteId: string,
   updates: Partial<Note>
 ): Promise<Note> {
+  const safeUpdates =
+    updates.content_html !== undefined
+      ? { ...updates, content_html: sanitizeHtml(updates.content_html) }
+      : updates;
+
   const { data, error } = await supabase
     .from("notes")
-    .update(updates)
+    .update(safeUpdates)
     .eq("id", noteId)
     .eq("user_id", userId)
     .select("*")

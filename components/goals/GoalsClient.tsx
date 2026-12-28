@@ -57,7 +57,13 @@ const GOAL_CATEGORIES = [
   "Creative",
 ];
 
-export function GoalsClient({ openaiConfigured }: { openaiConfigured: boolean }) {
+export function GoalsClient({
+  openaiConfigured,
+  supabaseConfigured = true,
+}: {
+  openaiConfigured: boolean;
+  supabaseConfigured?: boolean;
+}) {
   const [goals, setGoals] = useState<Goal[]>([]);
   const [loading, setLoading] = useState(true);
   const [dialogOpen, setDialogOpen] = useState(false);
@@ -80,6 +86,10 @@ export function GoalsClient({ openaiConfigured }: { openaiConfigured: boolean })
   const [aiLoading, setAiLoading] = useState(false);
 
   const fetchGoals = useCallback(async () => {
+    if (!supabaseConfigured) {
+      setLoading(false);
+      return;
+    }
     setLoading(true);
     try {
       const res = await fetch("/api/goals");
@@ -91,7 +101,7 @@ export function GoalsClient({ openaiConfigured }: { openaiConfigured: boolean })
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [supabaseConfigured]);
 
   useEffect(() => {
     fetchGoals();

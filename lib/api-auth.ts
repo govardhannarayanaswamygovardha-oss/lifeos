@@ -1,6 +1,13 @@
 import { NextResponse } from "next/server";
 import type { SupabaseClient, User } from "@supabase/supabase-js";
+import { z } from "zod";
 import { getAuthenticatedUser } from "@/lib/supabase/server";
+
+const uuidSchema = z.string().uuid();
+
+export function isValidUuid(id: string): boolean {
+  return uuidSchema.safeParse(id).success;
+}
 
 export type AuthRouteResult =
   | {

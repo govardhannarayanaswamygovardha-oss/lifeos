@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { jsonError, requireApiAuth } from "@/lib/api-auth";
+import { isValidUuid, jsonError, requireApiAuth } from "@/lib/api-auth";
 import { habitUpdateSchema } from "@/lib/validators/schemas";
 import { safeErrorMessage } from "@/lib/utils";
 
@@ -12,6 +12,7 @@ export async function PATCH(
 
   try {
     const { id } = await context.params;
+    if (!isValidUuid(id)) return jsonError("Invalid habit ID", 400);
     const body = await request.json();
     const parsed = habitUpdateSchema.safeParse(body);
     if (!parsed.success) {
@@ -42,6 +43,7 @@ export async function DELETE(
 
   try {
     const { id } = await context.params;
+    if (!isValidUuid(id)) return jsonError("Invalid habit ID", 400);
     const { error } = await auth.supabase
       .from("habits")
       .delete()

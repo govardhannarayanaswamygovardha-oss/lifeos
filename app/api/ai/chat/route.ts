@@ -245,6 +245,12 @@ ${JSON.stringify(lifeContext)}`;
               tool_call_id: tc.id,
               content: JSON.stringify({ ok: true, status: "awaiting_user_confirmation" }),
             });
+          } else {
+            toolResultsForFollowup.push({
+              role: "tool",
+              tool_call_id: tc.id,
+              content: JSON.stringify({ ok: false, error: valid.error.message }),
+            });
           }
         } else if (fnName === "propose_habit") {
           const valid = proposeHabitArgsSchema.safeParse(rawArgs);
@@ -267,6 +273,12 @@ ${JSON.stringify(lifeContext)}`;
               role: "tool",
               tool_call_id: tc.id,
               content: JSON.stringify({ ok: true, status: "awaiting_user_confirmation" }),
+            });
+          } else {
+            toolResultsForFollowup.push({
+              role: "tool",
+              tool_call_id: tc.id,
+              content: JSON.stringify({ ok: false, error: valid.error.message }),
             });
           }
         } else if (fnName === "propose_delete_task") {
@@ -291,6 +303,12 @@ ${JSON.stringify(lifeContext)}`;
               tool_call_id: tc.id,
               content: JSON.stringify({ ok: true, status: "awaiting_user_confirmation" }),
             });
+          } else {
+            toolResultsForFollowup.push({
+              role: "tool",
+              tool_call_id: tc.id,
+              content: JSON.stringify({ ok: false, error: valid.error.message }),
+            });
           }
         } else if (fnName === "propose_delete_event") {
           const valid = proposeDeleteEventSchema.safeParse(rawArgs);
@@ -314,7 +332,19 @@ ${JSON.stringify(lifeContext)}`;
               tool_call_id: tc.id,
               content: JSON.stringify({ ok: true, status: "awaiting_user_confirmation" }),
             });
+          } else {
+            toolResultsForFollowup.push({
+              role: "tool",
+              tool_call_id: tc.id,
+              content: JSON.stringify({ ok: false, error: valid.error.message }),
+            });
           }
+        } else {
+          toolResultsForFollowup.push({
+            role: "tool",
+            tool_call_id: tc.id,
+            content: JSON.stringify({ ok: false, error: `Unknown tool: ${fnName}` }),
+          });
         }
       }
 

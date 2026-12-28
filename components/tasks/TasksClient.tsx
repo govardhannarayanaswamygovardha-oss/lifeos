@@ -78,7 +78,13 @@ const CATEGORIES = [
   "Career",
 ];
 
-export function TasksClient({ timezone = "Asia/Kolkata" }: { timezone?: string }) {
+export function TasksClient({
+  timezone = "Asia/Kolkata",
+  supabaseConfigured = true,
+}: {
+  timezone?: string;
+  supabaseConfigured?: boolean;
+}) {
   const searchParams = useSearchParams();
   const [tasks, setTasks] = useState<Task[]>([]);
   const [loading, setLoading] = useState(true);
@@ -107,6 +113,10 @@ export function TasksClient({ timezone = "Asia/Kolkata" }: { timezone?: string }
   const [estimatedMinutes, setEstimatedMinutes] = useState("");
 
   const fetchTasks = useCallback(async () => {
+    if (!supabaseConfigured) {
+      setLoading(false);
+      return;
+    }
     setLoading(true);
     try {
       const res = await fetch("/api/tasks");
@@ -118,7 +128,7 @@ export function TasksClient({ timezone = "Asia/Kolkata" }: { timezone?: string }
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [supabaseConfigured]);
 
   useEffect(() => {
     fetchTasks();

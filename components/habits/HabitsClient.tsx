@@ -56,9 +56,11 @@ function shiftDate(dateStr: string, delta: number): string {
 export function HabitsClient({
   timezone = "Asia/Kolkata",
   openaiConfigured,
+  supabaseConfigured = true,
 }: {
   timezone?: string;
   openaiConfigured: boolean;
+  supabaseConfigured?: boolean;
 }) {
   const [habits, setHabits] = useState<HabitWithStats[]>([]);
   const [loading, setLoading] = useState(true);
@@ -80,6 +82,10 @@ export function HabitsClient({
   const todayStr = getDateStringInTimezone(new Date(), timezone);
 
   const fetchHabits = useCallback(async () => {
+    if (!supabaseConfigured) {
+      setLoading(false);
+      return;
+    }
     setLoading(true);
     try {
       const res = await fetch("/api/habits");
@@ -91,7 +97,7 @@ export function HabitsClient({
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [supabaseConfigured]);
 
   useEffect(() => {
     fetchHabits();
