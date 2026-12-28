@@ -1,0 +1,123 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 226 35% 97%;
+    --foreground: 228 45% 11%;
+    --card: 0 0% 100%;
+    --card-foreground: 228 45% 11%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 228 45% 11%;
+    --primary: 262 83% 58%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 228 30% 92%;
+    --secondary-foreground: 228 45% 15%;
+    --muted: 226 28% 93%;
+    --muted-foreground: 226 18% 44%;
+    --accent: 262 60% 94%;
+    --accent-foreground: 262 75% 42%;
+    --destructive: 0 84% 60%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 226 24% 87%;
+    --input: 226 24% 87%;
+    --ring: 262 83% 58%;
+    --radius: 0.75rem;
+  }
+
+  .dark {
+    --background: 229 56% 7%;
+    --foreground: 225 40% 96%;
+    --card: 228 48% 11%;
+    --card-foreground: 225 40% 96%;
+    --popover: 228 50% 10%;
+    --popover-foreground: 225 40% 96%;
+    --primary: 263 85% 65%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 228 40% 16%;
+    --secondary-foreground: 225 35% 92%;
+    --muted: 228 38% 15%;
+    --muted-foreground: 226 22% 65%;
+    --accent: 262 45% 20%;
+    --accent-foreground: 263 90% 82%;
+    --destructive: 0 72% 54%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 228 35% 19%;
+    --input: 228 35% 20%;
+    --ring: 263 85% 65%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply bg-background text-foreground antialiased selection:bg-primary/25 selection:text-foreground;
+    font-feature-settings: "rlig" 1, "calt" 1;
+  }
+}
+
+/* Custom sleek scrollbars */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: hsl(var(--border));
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: hsl(var(--muted-foreground) / 0.5);
+}
+
+/* Glass / gradient surfaces for LifeOS SaaS aesthetic */
+.lifeos-card {
+  @apply rounded-xl border border-border/80 bg-card/90 shadow-sm backdrop-blur-sm transition-all duration-200;
+}
+
+.dark .lifeos-card {
+  background: linear-gradient(
+    180deg,
+    rgba(21, 29, 66, 0.72) 0%,
+    rgba(13, 19, 46, 0.88) 100%
+  );
+  box-shadow: 0 10px 30px -15px rgba(3, 6, 20, 0.8),
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.04);
+}
+
+.lifeos-glow {
+  box-shadow: 0 0 40px -12px rgba(139, 92, 246, 0.42);
+}
+
+/* Rich text editor content styles */
+.prose-lifeos h1 {
+  @apply text-xl font-bold mt-3 mb-2;
+}
+.prose-lifeos h2 {
+  @apply text-lg font-semibold mt-2.5 mb-1.5;
+}
+.prose-lifeos ul {
+  @apply list-disc pl-5 my-1.5 space-y-1;
+}
+.prose-lifeos ol {
+  @apply list-decimal pl-5 my-1.5 space-y-1;
+}
+.prose-lifeos blockquote {
+  @apply border-l-2 border-primary pl-3 italic text-muted-foreground my-2;
+}
+.prose-lifeos code {
+  @apply rounded bg-muted px-1.5 py-0.5 text-xs font-mono;
+}
